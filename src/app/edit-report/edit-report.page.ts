@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonicModule, NavController, ToastController, AlertController } from '@ionic/angular';
+import { IonicModule, NavController, ToastController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { getFirestore, doc, updateDoc } from 'firebase/firestore';
 
@@ -17,7 +17,6 @@ export class EditReportPage implements OnInit {
   editData: any = {};
 
   categories = ['Theft', 'Assault', 'Flood', 'Car Accident', 'Blocked Lane'];
-  barangays = ['Carig Norte', 'Carig Sur', 'Linao East', 'Linao West', 'Linao Norte'];
 
   maxDate: string = '';
   maxTime: string = '';
@@ -25,8 +24,7 @@ export class EditReportPage implements OnInit {
   constructor(
     private router: Router,
     private navCtrl: NavController,
-    private toastCtrl: ToastController,
-    private alertCtrl: AlertController
+    private toastCtrl: ToastController
   ) {}
 
   ngOnInit() {
@@ -62,15 +60,12 @@ export class EditReportPage implements OnInit {
     const now = new Date();
     const selectedDate = new Date(this.editData.date);
 
-    // If the selected date is today, limit the time to current time
     if (selectedDate.toDateString() === now.toDateString()) {
       this.maxTime = now.toTimeString().slice(0, 5);
     } else {
-      // Otherwise, allow any time
       this.maxTime = '23:59';
     }
 
-    // Reset time if it exceeds the new max
     if (this.editData.time && this.editData.time > this.maxTime) {
       this.editData.time = this.maxTime;
     }
@@ -96,10 +91,12 @@ export class EditReportPage implements OnInit {
     try {
       await updateDoc(docRef, {
         category: this.editData.category,
-        barangay: this.editData.barangay,
+        barangay: this.editData.barangay, // keep original
         landmark: this.editData.landmark,
         description: this.editData.description || 'No description provided',
         datetime: combinedDateTime.toISOString(),
+        lat: this.editData.lat, // keep original
+        lng: this.editData.lng, // keep original
       });
 
       this.showToast('Report updated successfully.', 'success');
@@ -114,10 +111,10 @@ export class EditReportPage implements OnInit {
     this.navCtrl.back();
   }
 
-  async showToast(message: string, color: 'success' | 'warning' = 'warning') {
+  async showToast(message: string, color: 'success' | 'warning' | 'danger' = 'warning') {
     const toast = await this.toastCtrl.create({
       message,
-      duration: 2000,
+      duration: 2500,
       color,
       position: 'top',
     });

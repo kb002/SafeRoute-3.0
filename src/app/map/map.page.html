@@ -22,6 +22,49 @@
     <div class="legend-item">
       <span class="color-box high"></span> High Risk
     </div>
+
+    <div class="legend-divider"></div>
+
+    <!-- Collapsible Categories -->
+    <div class="legend-header" (click)="toggleCategories()">
+      <h4>Categories</h4>
+      <ion-icon
+        [name]="categoriesCollapsed ? 'chevron-down-outline' : 'chevron-up-outline'"
+        class="toggle-icon"
+      ></ion-icon>
+    </div>
+
+    <div class="categories-legend" [class.collapsed]="categoriesCollapsed">
+      <ion-chip class="cat chip-theft"
+                (click)="toggleCategory('Theft')"
+                [class.selected]="isSelected('Theft')">
+        <ion-label>Theft</ion-label>
+      </ion-chip>
+
+      <ion-chip class="cat chip-assault"
+                (click)="toggleCategory('Assault')"
+                [class.selected]="isSelected('Assault')">
+        <ion-label>Assault</ion-label>
+      </ion-chip>
+
+      <ion-chip class="cat chip-flood"
+                (click)="toggleCategory('Flood')"
+                [class.selected]="isSelected('Flood')">
+        <ion-label>Flood</ion-label>
+      </ion-chip>
+
+      <ion-chip class="cat chip-car"
+                (click)="toggleCategory('Car Accident')"
+                [class.selected]="isSelected('Car Accident')">
+        <ion-label>Car Accident</ion-label>
+      </ion-chip>
+
+      <ion-chip class="cat chip-blocked"
+                (click)="toggleCategory('Blocked Lane')"
+                [class.selected]="isSelected('Blocked Lane')">
+        <ion-label>Blocked Lane</ion-label>
+      </ion-chip>
+    </div>
   </div>
 </ion-content>
 

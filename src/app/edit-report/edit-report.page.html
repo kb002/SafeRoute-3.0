@@ -17,26 +17,17 @@
     <ion-select
       [(ngModel)]="editData.category"
       interface="popover"
-      placeholder="Select Category"
-    >
+      placeholder="Select Category">
       <ion-select-option *ngFor="let category of categories" [value]="category">
         {{ category }}
       </ion-select-option>
     </ion-select>
   </ion-item>
 
-  <!-- Barangay -->
+  <!-- Barangay (read-only) -->
   <ion-item>
     <ion-label position="stacked">Barangay</ion-label>
-    <ion-select
-      [(ngModel)]="editData.barangay"
-      interface="popover"
-      placeholder="Select Barangay"
-    >
-      <ion-select-option *ngFor="let b of barangays" [value]="b">
-        {{ b }}
-      </ion-select-option>
-    </ion-select>
+    <ion-text color="light">{{ editData.barangay }}</ion-text>
   </ion-item>
 
   <!-- Landmark -->
@@ -45,8 +36,8 @@
     <ion-input
       [(ngModel)]="editData.landmark"
       placeholder="Enter landmark"
-      maxlength="50"
-    ></ion-input>
+      maxlength="50">
+    </ion-input>
   </ion-item>
 
   <!-- Description -->
@@ -55,8 +46,8 @@
     <ion-input
       [(ngModel)]="editData.description"
       placeholder="Enter description"
-      maxlength="100"
-    ></ion-input>
+      maxlength="100">
+    </ion-input>
   </ion-item>
 
   <!-- Date -->
@@ -66,8 +57,8 @@
       type="date"
       [(ngModel)]="editData.date"
       [max]="maxDate"
-      (ionChange)="onDateChange()"
-    ></ion-input>
+      (ionChange)="onDateChange()">
+    </ion-input>
   </ion-item>
 
   <!-- Time -->
@@ -76,8 +67,8 @@
     <ion-input
       type="time"
       [(ngModel)]="editData.time"
-      [max]="maxTime"
-    ></ion-input>
+      [max]="maxTime">
+    </ion-input>
   </ion-item>
 
   <!-- Buttons -->

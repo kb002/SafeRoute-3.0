@@ -7,129 +7,127 @@
     </ion-button>
   </div>
 
+  <!-- Step Progress Indicator -->
+  <div class="step-progress">
+    <div class="step-line" [class.active]="currentStep >= 1"></div>
+    <div class="step-line" [class.active]="currentStep >= 2"></div>
+    <div class="step-line" [class.active]="currentStep >= 3"></div>
+  </div>
+
   <!-- Welcome -->
   <div class="welcome-message">
     <h1>Let's Get Started!</h1>
   </div>
 
   <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="input-container">
+    <!-- STEP 1 -->
+    <ng-container *ngIf="currentStep === 1">
+      <!-- Username -->
+      <div class="input-box">
+        <ion-icon class="input-icon" name="person"></ion-icon>
+        <ion-input placeholder="Username" formControlName="username" maxlength="20"></ion-input>
+      </div>
+      <div class="error-message" *ngIf="username?.touched && username?.invalid">
+        <small *ngIf="username?.errors?.['required']">Username is required.</small>
+        <small *ngIf="username?.errors?.['minlength']">At least 3 characters.</small>
+        <small *ngIf="username?.errors?.['maxlength']">Maximum of 20 characters.</small>
+        <small *ngIf="username?.errors?.['pattern']">Letters, numbers, underscores, and spaces only.</small>
+        <small *ngIf="username?.errors?.['noConsecutiveSpaces']">No consecutive spaces allowed.</small>
+        <small *ngIf="username?.errors?.['noLeadingTrailingSpaces']">Cannot start or end with a space.</small>
+      </div>
 
-    <!-- Username -->
-    <div class="input-box">
-      <ion-icon class="input-icon" name="person"></ion-icon>
-      <ion-input
-        placeholder="Username"
-        formControlName="username"
-        maxlength="20">
-      </ion-input>
-    </div>
-    <div class="error-message" *ngIf="username?.touched && username?.invalid">
-      <small *ngIf="username?.errors?.['required']">Username is required.</small>
-      <small *ngIf="username?.errors?.['minlength']">At least 3 characters.</small>
-      <small *ngIf="username?.errors?.['maxlength']">Maximum of 20 characters.</small>
-      <small *ngIf="username?.errors?.['pattern']">Letters, numbers, underscores, and spaces only.</small>
-      <small *ngIf="username?.errors?.['noConsecutiveSpaces']">No consecutive spaces allowed.</small>
-      <small *ngIf="username?.errors?.['noLeadingTrailingSpaces']">Cannot start or end with a space.</small>
-    </div>
+      <!-- Phone -->
+      <div class="input-box phone-box">
+        <ion-icon class="input-icon" name="call"></ion-icon>
+        <span class="phone-prefix">+63</span>
+        <ion-input placeholder="9xxxxxxxxx" type="tel" maxlength="10" formControlName="phone" (ionInput)="numbersOnly($event)"></ion-input>
+      </div>
+      <div class="error-message" *ngIf="phone?.touched && phone?.invalid">
+        <small *ngIf="phone?.errors?.['required']">Phone number is required.</small>
+        <small *ngIf="phone?.errors?.['pattern']">Enter a valid phone number.</small>
+      </div>
 
-    <!-- Email -->
-    <div class="input-box">
-      <ion-icon class="input-icon" name="mail"></ion-icon>
-      <ion-input placeholder="Email" type="email" formControlName="email" maxlength="50"></ion-input>
-    </div>
-    <div class="error-message" *ngIf="email?.touched && email?.invalid">
-      <small *ngIf="email?.errors?.['required']">Email is required.</small>
-      <small *ngIf="email?.errors?.['email']">Enter a valid email.</small>
-      <small *ngIf="email?.errors?.['maxlength']">Email must not exceed 50 characters.</small>
-    </div>
+      <!-- Address -->
+      <div class="input-box">
+        <ion-icon class="input-icon" name="location"></ion-icon>
+        <ion-input placeholder="Address" formControlName="address" maxlength="100"></ion-input>
+      </div>
+      <div class="error-message" *ngIf="address?.touched && address?.invalid">
+        <small *ngIf="address?.errors?.['required']">Address is required.</small>
+        <small *ngIf="address?.errors?.['minlength']">At least 5 characters.</small>
+        <small *ngIf="address?.errors?.['maxlength']">Maximum of 100 characters.</small>
+      </div>
 
-    <!-- Phone -->
-    <div class="input-box phone-box">
-      <ion-icon class="input-icon" name="call"></ion-icon>
-      <span class="phone-prefix">+63</span>
-      <ion-input
-        placeholder="9xxxxxxxxx"
-        type="tel"
-        maxlength="10"
-        formControlName="phone"
-        (ionInput)="numbersOnly($event)">
-      </ion-input>
-    </div>
-    <div class="error-message" *ngIf="phone?.touched && phone?.invalid">
-      <small *ngIf="phone?.errors?.['required']">Phone number is required.</small>
-      <small *ngIf="phone?.errors?.['pattern']">Enter a valid phone number.</small>
-    </div>
+      <div class="button-container">
+        <ion-button expand="block" class="primary-btn" (click)="nextStep()" [disabled]="!step1Valid()">Next</ion-button>
+      </div>
+    </ng-container>
 
-    <!-- Address -->
-    <div class="input-box">
-      <ion-icon class="input-icon" name="location"></ion-icon>
-      <ion-input placeholder="Address" formControlName="address"></ion-input>
-    </div>
-    <div class="error-message" *ngIf="address?.touched && address?.invalid">
-      <small *ngIf="address?.errors?.['required']">Address is required.</small>
-      <small *ngIf="address?.errors?.['minlength']">At least 5 characters.</small>
-      <small *ngIf="address?.errors?.['maxlength']">Maximum of 100 characters.</small>
-    </div>
+    <!-- STEP 2 -->
+    <ng-container *ngIf="currentStep === 2">
+      <!-- Email -->
+      <div class="input-box">
+        <ion-icon class="input-icon" name="mail"></ion-icon>
+        <ion-input placeholder="Email" type="email" formControlName="email" maxlength="50"></ion-input>
+      </div>
+      <div class="error-message" *ngIf="email?.touched && email?.invalid">
+        <small *ngIf="email?.errors?.['required']">Email is required.</small>
+        <small *ngIf="email?.errors?.['email']">Enter a valid email.</small>
+        <small *ngIf="email?.errors?.['maxlength']">Email must not exceed 50 characters.</small>
+      </div>
 
-    <!-- Password -->
-    <div class="input-box password-box">
-      <ion-icon class="input-icon" name="lock-closed"></ion-icon>
-      <ion-input
-        placeholder="Password"
-        [type]="showPassword ? 'text' : 'password'"
-        formControlName="password">
-      </ion-input>
-      <ion-icon
-        class="eye-icon"
-        [name]="showPassword ? 'eye-off' : 'eye'"
-        (click)="togglePassword()">
-      </ion-icon>
-    </div>
-    <div class="error-message" *ngIf="password?.touched && password?.invalid">
-      <small *ngIf="password?.errors?.['required']">Password is required.</small>
-      <small *ngIf="password?.errors?.['minlength']">At least 6 characters.</small>
-      <small *ngIf="password?.errors?.['maxlength']">Maximum of 20 characters.</small>
-      <small *ngIf="password?.errors?.['pattern']">Include at least 1 letter and 1 number.</small>
-    </div>
+      <div class="button-container">
+        <ion-button expand="block" class="secondary-btn" (click)="prevStep()">Previous</ion-button>
+        <ion-button expand="block" class="primary-btn" (click)="nextStep()" [disabled]="!step2Valid()">Next</ion-button>
+      </div>
+    </ng-container>
 
-    <!-- Confirm Password -->
-    <div class="input-box password-box">
-      <ion-icon class="input-icon" name="lock-closed"></ion-icon>
-      <ion-input
-        placeholder="Confirm Password"
-        [type]="showConfirmPassword ? 'text' : 'password'"
-        formControlName="confirmPassword">
-      </ion-input>
-      <ion-icon
-        class="eye-icon"
-        [name]="showConfirmPassword ? 'eye-off' : 'eye'"
-        (click)="toggleConfirmPassword()">
-      </ion-icon>
-    </div>
-    <div class="error-message" *ngIf="confirmPassword?.touched && (confirmPassword?.invalid || signupForm?.errors?.['passwordMismatch'])">
-      <small *ngIf="confirmPassword?.errors?.['required']">Please confirm your password.</small>
-      <small *ngIf="signupForm?.errors?.['passwordMismatch']">Passwords do not match.</small>
-    </div>
+    <!-- STEP 3 -->
+    <ng-container *ngIf="currentStep === 3">
+      <!-- Password -->
+      <div class="input-box password-box">
+        <ion-icon class="input-icon" name="lock-closed"></ion-icon>
+        <ion-input placeholder="Password" [type]="showPassword ? 'text' : 'password'" maxlength="20" formControlName="password"></ion-input>
+        <ion-icon class="eye-icon" [name]="showPassword ? 'eye-off' : 'eye'" (click)="togglePassword()"></ion-icon>
+      </div>
+      <div class="error-message" *ngIf="password?.touched && password?.invalid">
+        <small *ngIf="password?.errors?.['required']">Password is required.</small>
+        <small *ngIf="password?.errors?.['minlength']">At least 6 characters.</small>
+        <small *ngIf="password?.errors?.['maxlength']">Maximum of 20 characters.</small>
+        <small *ngIf="password?.errors?.['pattern']">Include at least 1 letter and 1 number.</small>
+      </div>
 
-    <!-- Terms -->
-    <div class="terms">
-      <ion-checkbox formControlName="acceptTerms" color="light"></ion-checkbox>
-      <p>
-        I agree to the
-        <a [routerLink]="['/terms']">Terms of Service</a> and
-        <a [routerLink]="['/privacy']">Privacy Policy</a>
-      </p>
-    </div>
-    <div class="error-message" *ngIf="acceptTerms?.touched && acceptTerms?.invalid">
-      <small *ngIf="acceptTerms?.errors?.['requiredTrue']">You must accept the terms to continue.</small>
-    </div>
+      <!-- Confirm Password -->
+      <div class="input-box password-box">
+        <ion-icon class="input-icon" name="lock-closed"></ion-icon>
+        <ion-input placeholder="Confirm Password" [type]="showConfirmPassword ? 'text' : 'password'" maxlength="20" formControlName="confirmPassword"></ion-input>
+        <ion-icon class="eye-icon" [name]="showConfirmPassword ? 'eye-off' : 'eye'" (click)="toggleConfirmPassword()"></ion-icon>
+      </div>
+      <div class="error-message" *ngIf="confirmPassword?.touched && (confirmPassword?.invalid || signupForm?.errors?.['passwordMismatch'])">
+        <small *ngIf="confirmPassword?.errors?.['required']">Please confirm your password.</small>
+        <small *ngIf="signupForm?.errors?.['passwordMismatch']">Passwords do not match.</small>
+      </div>
 
-    <!-- Sign Up button -->
-    <div class="button-container">
-      <ion-button expand="block" class="primary-btn" type="submit" [disabled]="isSubmitting">
-        {{ isSubmitting ? 'Signing Up...' : 'Sign Up' }}
-      </ion-button>
-    </div>
+      <!-- Terms -->
+      <div class="terms">
+        <ion-checkbox formControlName="acceptTerms" color="light"></ion-checkbox>
+        <p>
+          I agree to the
+          <a [routerLink]="['/terms']">Terms of Service</a> and
+          <a [routerLink]="['/privacy']">Privacy Policy</a>
+        </p>
+      </div>
+      <div class="error-message" *ngIf="acceptTerms?.touched && acceptTerms?.invalid">
+        <small *ngIf="acceptTerms?.errors?.['requiredTrue']">You must accept the terms to continue.</small>
+      </div>
+
+      <div class="button-container">
+        <ion-button expand="block" class="secondary-btn" (click)="prevStep()">Previous</ion-button>
+        <ion-button expand="block" class="primary-btn" type="submit" [disabled]="!step3Valid() || isSubmitting">
+          {{ isSubmitting ? 'Signing Up...' : 'Sign Up' }}
+        </ion-button>
+      </div>
+    </ng-container>
   </form>
 
   <!-- Login prompt -->

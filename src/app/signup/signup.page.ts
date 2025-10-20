@@ -8,7 +8,6 @@ import {
   ToastController, AlertController
 } from '@ionic/angular/standalone';
 import { Router, RouterLink } from '@angular/router';
-
 import { auth, db } from 'src/app/firebase';
 import {
   createUserWithEmailAndPassword,
@@ -31,6 +30,7 @@ import { AuthService } from '../services/auth.service';
 })
 export class SignupPage implements OnInit {
   signupForm!: FormGroup;
+  currentStep = 1;
   isSubmitting = false;
   showPassword = false;
   showConfirmPassword = false;
@@ -76,6 +76,31 @@ export class SignupPage implements OnInit {
     );
   }
 
+  // Navigation between steps
+  nextStep() {
+    if (this.currentStep === 1 && this.step1Valid()) this.currentStep = 2;
+    else if (this.currentStep === 2 && this.step2Valid()) this.currentStep = 3;
+    else this.signupForm.markAllAsTouched();
+  }
+
+  prevStep() {
+    if (this.currentStep > 1) this.currentStep--;
+  }
+
+  // Step validation checks
+  step1Valid() {
+    return this.username?.valid && this.phone?.valid && this.address?.valid;
+  }
+
+  step2Valid() {
+    return this.email?.valid;
+  }
+
+  step3Valid() {
+    return this.password?.valid && this.confirmPassword?.valid && this.acceptTerms?.value && !this.signupForm.errors?.['passwordMismatch'];
+  }
+
+  // Validators
   private passwordsMatchValidator(group: AbstractControl): ValidationErrors | null {
     const password = group.get('password')?.value;
     const confirm = group.get('confirmPassword')?.value;
@@ -85,17 +110,13 @@ export class SignupPage implements OnInit {
 
   private noConsecutiveSpacesValidator(control: AbstractControl): ValidationErrors | null {
     const value = control.value;
-    if (value && /\s{2,}/.test(value)) {
-      return { noConsecutiveSpaces: true };
-    }
+    if (value && /\s{2,}/.test(value)) return { noConsecutiveSpaces: true };
     return null;
   }
 
   private noLeadingTrailingSpacesValidator(control: AbstractControl): ValidationErrors | null {
     const value = control.value;
-    if (value && (value.startsWith(' ') || value.endsWith(' '))) {
-      return { noLeadingTrailingSpaces: true };
-    }
+    if (value && (value.startsWith(' ') || value.endsWith(' '))) return { noLeadingTrailingSpaces: true };
     return null;
   }
 
@@ -127,25 +148,17 @@ export class SignupPage implements OnInit {
   toggleConfirmPassword() { this.showConfirmPassword = !this.showConfirmPassword; }
 
   async onSubmit() {
-    if (this.signupForm.invalid) {
+    if (!this.step3Valid()) {
       this.signupForm.markAllAsTouched();
-      if (!this.acceptTerms?.value) this.showToast('You need to agree to the Terms of Service and Privacy Policy.');
-      if (this.signupForm.errors?.['passwordMismatch']) this.showToast('Passwords do not match.');
+      this.showToast('Please complete all fields correctly.');
       return;
     }
 
     this.isSubmitting = true;
 
     try {
-      let { email, password, username, phone, address, acceptTerms } = this.signupForm.value;
-
+      let { email, password, username, phone, address } = this.signupForm.value;
       username = username.trim().replace(/\s+/g, ' ');
-
-      if (!acceptTerms) {
-        this.showToast('You need to agree to the Terms of Service and Privacy Policy.');
-        this.isSubmitting = false;
-        return;
-      }
 
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;

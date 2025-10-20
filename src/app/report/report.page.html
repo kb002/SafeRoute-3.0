@@ -12,10 +12,15 @@
     </ion-button>
   </div>
 
-  <!-- Filter by Category -->
+  <!-- Filters -->
   <ion-item class="filter-item">
     <ion-label position="stacked">Filter by Category</ion-label>
-    <ion-select [(ngModel)]="selectedCategory" placeholder="Select Category" interface="popover">
+    <ion-select
+      [(ngModel)]="selectedCategory"
+      (ionChange)="applyFilters()"
+      placeholder="Select Category"
+      interface="popover"
+    >
       <ion-select-option value="all">All</ion-select-option>
       <ion-select-option *ngFor="let category of categories" [value]="category">
         {{ category }}
@@ -23,10 +28,29 @@
     </ion-select>
   </ion-item>
 
-  <!-- Sort by Date/Time -->
+  <ion-item class="filter-item">
+    <ion-label position="stacked">Filter by Status</ion-label>
+    <ion-select
+      [(ngModel)]="selectedStatus"
+      (ionChange)="applyFilters()"
+      placeholder="Select Status"
+      interface="popover"
+    >
+      <ion-select-option value="all">All</ion-select-option>
+      <ion-select-option value="Pending">Pending</ion-select-option>
+      <ion-select-option value="Verified">Verified</ion-select-option>
+      <ion-select-option value="Denied">Denied</ion-select-option>
+    </ion-select>
+  </ion-item>
+
   <ion-item class="filter-item">
     <ion-label position="stacked">Sort by Date & Time</ion-label>
-    <ion-select [(ngModel)]="selectedSort" placeholder="Select Order" interface="popover">
+    <ion-select
+      [(ngModel)]="selectedSort"
+      (ionChange)="applyFilters()"
+      placeholder="Select Order"
+      interface="popover"
+    >
       <ion-select-option value="desc">Newest First</ion-select-option>
       <ion-select-option value="asc">Oldest First</ion-select-option>
     </ion-select>
@@ -39,16 +63,16 @@
   </div>
 
   <!-- Empty State -->
-  <div class="empty-state" *ngIf="!loading && filteredAndSortedReports.length === 0">
+  <div class="empty-state" *ngIf="!loading && filteredReports.length === 0">
     <ion-icon name="document-text-outline" class="empty-icon"></ion-icon>
-    <p>No incident reports yet</p>
+    <p>No incident reports found</p>
   </div>
 
   <!-- Reports List -->
-  <div class="reports-list" *ngIf="!loading && filteredAndSortedReports.length > 0">
+  <div class="reports-list" *ngIf="!loading && filteredReports.length > 0">
     <div
       class="report-box"
-      *ngFor="let report of filteredAndSortedReports"
+      *ngFor="let report of filteredReports"
       (click)="viewReport(report.id)"
     >
       <ion-icon name="document-text-outline" class="report-icon"></ion-icon>
@@ -56,7 +80,11 @@
       <div class="report-info">
         <h2 class="category">{{ report.category }}</h2>
         <p class="date">
-          {{ report.datetime | date: 'mediumDate' }} | {{ report.datetime | date: 'shortTime' }}
+          {{ report.datetime | date: 'mediumDate' }} |
+          {{ report.datetime | date: 'shortTime' }}
+        </p>
+        <p class="status" [ngClass]="report.status.toLowerCase()">
+          {{ report.status }}
         </p>
       </div>
 

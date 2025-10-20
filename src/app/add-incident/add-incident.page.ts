@@ -35,7 +35,6 @@ export class AddIncidentPage implements OnInit {
   maxDate: string = '';
   timeMax: string = '';
 
-  // Polygon data (unchanged)
   private POLYGONS: Record<string, [number, number][]> = {
     'Carig Sur': [
       [17.66301947673273, 121.73118056780248],
@@ -95,7 +94,10 @@ export class AddIncidentPage implements OnInit {
 
   async ngOnInit() {
     const now = new Date();
-    this.maxDate = now.toISOString().split('T')[0];
+    this.maxDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+      .toISOString()
+      .split('T')[0];
+
     this.updateTimeMax();
     this.incident.date = this.maxDate;
     this.incident.time = this.getCurrentTime();
@@ -158,7 +160,7 @@ export class AddIncidentPage implements OnInit {
     this.navCtrl.back();
   }
 
-  // Polygon point check
+  // Polygon utilities
   getBarangayForLocation(lat: number, lng: number): string | null {
     const point = L.latLng(lat, lng);
     for (const [name, coords] of Object.entries(this.POLYGONS)) {
@@ -177,8 +179,10 @@ export class AddIncidentPage implements OnInit {
     const polyPoints = polygon.getLatLngs()[0] as L.LatLng[];
     let inside = false;
     for (let i = 0, j = polyPoints.length - 1; i < polyPoints.length; j = i++) {
-      const xi = polyPoints[i].lat, yi = polyPoints[i].lng;
-      const xj = polyPoints[j].lat, yj = polyPoints[j].lng;
+      const xi = polyPoints[i].lat,
+        yi = polyPoints[i].lng;
+      const xj = polyPoints[j].lat,
+        yj = polyPoints[j].lng;
       const intersect =
         yi > point.lng !== yj > point.lng &&
         point.lat < ((xj - xi) * (point.lng - yi)) / (yj - yi) + xi;
@@ -187,7 +191,7 @@ export class AddIncidentPage implements OnInit {
     return inside;
   }
 
-  // Step 1: validate before showing preview
+  // Step 1: Preview
   async openPreview() {
     if (
       !this.incident.category ||
@@ -206,8 +210,9 @@ export class AddIncidentPage implements OnInit {
       return;
     }
 
-    // ⏰ Time validation
-    const selectedDateTime = new Date(`${this.incident.date}T${this.incident.time}`);
+    const selectedDateTime = new Date(
+      `${this.incident.date}T${this.incident.time}`
+    );
     const now = new Date();
 
     if (selectedDateTime > now) {
@@ -224,7 +229,7 @@ export class AddIncidentPage implements OnInit {
     this.showPreview = true;
   }
 
-  // Step 2: submit
+  // Step 2: Submit and go back to map
   async confirmSubmit() {
     this.showPreview = false;
 
@@ -271,6 +276,7 @@ export class AddIncidentPage implements OnInit {
         status: 'pending',
         userId: user.uid,
         userRole: user.email?.includes('admin') ? 'admin' : 'user',
+        createdBy: user.email,
         createdAt: Timestamp.now(),
       });
 
@@ -282,20 +288,15 @@ export class AddIncidentPage implements OnInit {
       });
       await toast.present();
 
-      const now = new Date();
-      this.incident = {
-        category: '',
-        barangay: '',
-        landmark: '',
-        description: '',
-        date: now.toISOString().split('T')[0],
-        time: now.toTimeString().slice(0, 5),
-      };
-    } catch (error) {
+      // Wait for toast to finish before navigating back
+      await toast.onDidDismiss();
+      this.navCtrl.navigateRoot('/map');
+
+    } catch (error: any) {
       console.error('Error saving report:', error);
       const toast = await this.toastCtrl.create({
-        message: 'Failed to submit report. Please try again.',
-        duration: 2000,
+        message: `Failed to submit report: ${error.message || error}`,
+        duration: 4000,
         color: 'danger',
         position: 'top',
       });
